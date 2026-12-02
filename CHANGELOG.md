@@ -1,3 +1,7 @@
+## 0.33.9 (2026-12-02)
+
+### Dependencies
+* bump openjd-model to 0.19 and openjd-sessions to 0.17.0 (#10) (`32cfe0b`)
 ## 0.33.8 (2026-11-20)
 
 ### Dependencies

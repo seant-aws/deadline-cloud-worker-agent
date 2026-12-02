@@ -2,7 +2,7 @@ name: Code Quality
 
 on:
   pull_request:
-    branches: [ mainline, feature_*, 'patch_*' ]
+    branches: [ rt-ci, mainline, feature_*, 'patch_*' ]
   push:
     # Run on mainline pushes to populate the Actions cache that PRs restore from.
     branches: [ mainline ]
@@ -22,11 +22,13 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
         python-version: ['3.10', '3.11', '3.12', '3.13']
-    uses: aws-deadline/.github/.github/workflows/reusable_python_build.yml@mainline
+    # Fork testing: the fork's Python build, which installs the rehearsal parents from their prerelease assets.
+    uses: seant-aws/openjd-dot-github/.github/workflows/reusable_python_build.yml@release-train-gh-first # zizmor: ignore[unpinned-uses]
     with:
       os: ${{ matrix.os }}
       python-version: ${{ matrix.python-version }}
       ref: ${{inputs.tag}}
+      rehearsal_parents: "seant-aws/openjd-model-for-python seant-aws/openjd-sessions-for-python seant-aws/openjd-cli"
 
   IntegrationTests:
     name: Integration Tests
@@ -52,6 +54,25 @@ jobs:
       run: |
         pip install --upgrade hatch
 
+    # Fork testing: the rehearsal parents from their prerelease assets (the release train's rt_wheels.py).
+    - name: Check out the rehearsal wheel script
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        repository: seant-aws/openjd-dot-github
+        ref: release-train-gh-first
+        path: rt-workflow-tooling
+        sparse-checkout: .github/scripts
+        persist-credentials: false
+
+    - name: Use the rehearsal parents' release assets
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+        RT_REHEARSAL_PARENTS: "seant-aws/openjd-model-for-python seant-aws/openjd-sessions-for-python seant-aws/openjd-cli"
+      run: |
+        python rt-workflow-tooling/.github/scripts/rt_wheels.py "$RUNNER_TEMP/rt-wheels" "$RT_REHEARSAL_PARENTS"
+        rm -rf rt-workflow-tooling
+
     - name: Run Integration Tests
       run: hatch run integ-test
 
@@ -73,6 +94,25 @@ jobs:
     - name: Install Hatch
       run: |
         pip install --upgrade hatch
+
+    # Fork testing: the rehearsal parents from their prerelease assets (the release train's rt_wheels.py).
+    - name: Check out the rehearsal wheel script
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        repository: seant-aws/openjd-dot-github
+        ref: release-train-gh-first
+        path: rt-workflow-tooling
+        sparse-checkout: .github/scripts
+        persist-credentials: false
+
+    - name: Use the rehearsal parents' release assets
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+        RT_REHEARSAL_PARENTS: "seant-aws/openjd-model-for-python seant-aws/openjd-sessions-for-python seant-aws/openjd-cli"
+      run: |
+        python rt-workflow-tooling/.github/scripts/rt_wheels.py "$RUNNER_TEMP/rt-wheels" "$RT_REHEARSAL_PARENTS"
+        rm -rf rt-workflow-tooling
 
     - name: Run E2E Lint
       run: hatch run e2e:lint

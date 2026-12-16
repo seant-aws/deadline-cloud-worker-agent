@@ -1,3 +1,11 @@
+## 0.33.12 (2026-12-16)
+
+
+
+### Bug Fixes
+* pass extensions to RevisionExtensions after openjd-model 0.24.0 ([`58ea464`](https://github.com/seant-aws/deadline-cloud-worker-agent/commit/58ea464b1fde683131567932c9a87a3b568c0769))
+
+
 ## 0.33.11 (2026-12-11)
 
 ### Dependencies

@@ -128,7 +128,7 @@ class PythonSessionRuntime(SessionRuntime):
                 # This does not obey the spec. It should be changed at a later date to the
                 # list of requested extensions once those are returned by BatchGetJobEntity.
                 spec_rev=SpecificationRevision(config.spec_revision),
-                supported_extensions=list(config.supported_extensions),
+                extensions=list(config.supported_extensions),
             ),
         )
 
